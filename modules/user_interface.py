@@ -81,31 +81,73 @@ class App(ctk.CTk):
         processing_thread = threading.Thread(target=self.run_full_process)
         processing_thread.start()
         
+    # EN: modules/user_interface.py
+# REEMPLAZA LA FUNCIÓN run_full_process ENTERA CON ESTO:
+
     def run_full_process(self):
         """
-        Ejecuta la secuencia completa de operaciones.
-        Este método se ejecuta en un hilo secundario.
+        Ejecuta la secuencia completa de operaciones de forma segura y lógica.
         """
         try:
-            # 1. Conectar a la DB
             self.db_manager.connect()
+
+            # 1. Cargar la biblioteca existente ANTES de escanear.
+            self.update_progress(0, 100, "Cargando biblioteca existente...")
+            existing_files = self.db_manager.get_all_valid_files()
+            logger.info(f"Se cargaron {len(existing_files)} archivos de la base de datos.")
+
+            # 2. Escanear la nueva carpeta para obtener solo los archivos nuevos.
+            # Esta función ahora solo procesará y devolverá los archivos, sin guardarlos en la DB aún.
+            newly_scanned_files = self.audio_scanner.scan_and_process_directory(self.source_directory, self.update_progress)
             
-            # 2. Escanear archivos (Módulo 1)
-            self.update_progress(0, 100, "Iniciando escaneo...")
-            scan_report = self.audio_scanner.scan_directory(self.source_directory, self.update_progress)
+            if not newly_scanned_files:
+                messagebox.showinfo("Información", "No se encontraron nuevos archivos de audio válidos en la carpeta seleccionada.")
+                self.start_button.configure(state="normal")
+                self.db_manager.close()
+                return
+
+            # 3. GESTIÓN DE DUPLICADOS EN PASOS LÓGICOS
+            self.update_progress(50, 100, "Buscando duplicados...")
+
+            # Paso 3a: Encontrar duplicados DENTRO del nuevo lote.
+            new_unique_files, duplicates_in_new_batch = self.duplicate_manager.manage_duplicates(newly_scanned_files)
             
-            # 3. Gestión de duplicados (Módulo 2)
-            all_files = self.db_manager.get_all_valid_files()
-            kept_files, removed_files = self.duplicate_manager.manage_duplicates(all_files, self.update_progress)
+            # Paso 3b: Comparar los nuevos archivos únicos contra la biblioteca existente.
+            truly_new_files = []
+            duplicates_vs_existing = []
             
-            # (Aquí irían los pasos para los módulos 3, 4 y 5)
+            for new_file in new_unique_files:
+                is_duplicate = False
+                for existing_file in existing_files:
+                    # Comprobación por hash (exacto)
+                    if new_file['file_hash'] and new_file['file_hash'] == existing_file['file_hash']:
+                        is_duplicate = True
+                        break
+                
+                if not is_duplicate:
+                    truly_new_files.append(new_file)
+                else:
+                    duplicates_vs_existing.append(new_file)
             
-            # Finalización
-            self.update_progress(1, 1, "Proceso completado con éxito.")
-            messagebox.showinfo("Finalizado", f"Proceso completado.\n"
-                                             f"Archivos procesados: {scan_report['processed']}\n"
-                                             f"Duplicados eliminados: {len(removed_files)}\n"
-                                             f"Archivos finales en la biblioteca: {len(kept_files)}")
+            total_duplicates_found = len(duplicates_in_new_batch) + len(duplicates_vs_existing)
+
+            # 4. Guardar solo los archivos genuinamente nuevos en la base de datos.
+            self.update_progress(80, 100, "Guardando nuevos archivos en la biblioteca...")
+            for file_data in truly_new_files:
+                self.db_manager.insert_audio_file(file_data)
+            
+            # (Aquí irían los pasos para los módulos 3, 4 y 5, operando sobre `truly_new_files`)
+
+            # 5. Finalización con un reporte CORRECTO Y LÓGICO.
+            final_library_size = len(existing_files) + len(truly_new_files)
+            self.update_progress(100, 100, "Proceso completado con éxito.")
+            
+            summary_message = (f"Proceso completado para la carpeta seleccionada.\n\n"
+                               f"Archivos nuevos procesados: {len(newly_scanned_files)}\n"
+                               f"Duplicados encontrados en esta sesión: {total_duplicates_found}\n"
+                               f"Archivos nuevos añadidos a la biblioteca: {len(truly_new_files)}\n\n"
+                               f"Archivos totales en la biblioteca ahora: {final_library_size}")
+            messagebox.showinfo("Finalizado", summary_message)
 
         except Exception as e:
             logger.error(f"Ha ocurrido un error grave durante el proceso: {e}", exc_info=True)

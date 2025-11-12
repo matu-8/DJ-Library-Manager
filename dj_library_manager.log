@@ -1,1 +1,18 @@
-2025-10-25 14:55:53,758 - root - INFO - Logging configurado correctamente.
+2025-11-12 01:29:11,129 - root - INFO - Logging configurado correctamente.
+2025-11-12 01:33:14,462 - modules.user_interface - INFO - Directorio fuente seleccionado: D:/Colecciones/Reggeaton Clasico
+2025-11-12 01:33:27,310 - modules.database_manager - INFO - Conectado a la base de datos: dj_library.db
+2025-11-12 01:33:27,311 - modules.database_manager - INFO - Tablas de la base de datos verificadas/creadas correctamente.
+2025-11-12 01:33:27,339 - modules.user_interface - INFO - Se cargaron 672 archivos de la base de datos.
+2025-11-12 01:33:27,340 - modules.audio_scanner - INFO - Iniciando escaneo y procesamiento en: D:/Colecciones/Reggeaton Clasico
+2025-11-12 01:33:32,739 - modules.audio_scanner - INFO - Escaneo completado. Archivos válidos encontrados: 27
+2025-11-12 01:33:32,764 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Hector & Tito - Baila Morena - copia - copia.mp3
+2025-11-12 01:33:32,792 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Daddy Yankee - Qué tengo que hacer - copia.mp3
+2025-11-12 01:33:32,813 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Don Omar - Diva Virtual - copia.mp3
+2025-11-12 01:33:32,861 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Don Omar - Salió El Sol - copia.mp3
+2025-11-12 01:33:32,884 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Wisin & Yandel - Rakata - copia - copia.mp3
+2025-11-12 01:33:32,919 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\La Factoria - Perdóname - copia.mp3
+2025-11-12 01:33:32,966 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Nicky Jam - El amante - copia.mp3
+2025-11-12 01:33:33,011 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Nicky Jam - El Perdón - copia.mp3
+2025-11-12 01:33:33,046 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Nicky Jam - Travesuras - copia.mp3
+2025-11-12 01:33:33,094 - modules.duplicate_manager - INFO - Archivo duplicado eliminado: D:\Colecciones\Reggeaton Clasico\Nicky Jam - Voy a Beber - copia.mp3
+2025-11-12 01:33:47,715 - modules.database_manager - INFO - Conexión con la base de datos cerrada.

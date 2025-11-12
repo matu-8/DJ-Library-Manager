@@ -15,38 +15,64 @@ logger = logging.getLogger(__name__)
 
 class AudioScanner:
     def __init__(self, db_manager):
-        self.db_manager = db_manager
+            self.db_manager = db_manager
 
-    def scan_directory(self, path: str, progress_callback=None) -> Dict[str, int]:
+        # def scan_directory(self, path: str, progress_callback=None) -> Dict[str, int]:
+        #     """
+        #     Escanea un directorio recursivamente en busca de archivos de audio.
+
+        #     Args:
+        #         path (str): Directorio raíz para escanear.
+        #         progress_callback (function): Función para reportar el progreso.
+
+        #     Returns:
+        #         Dict[str, int]: Un reporte con el total de archivos encontrados y procesados.
+        #     """
+        #     logger.info(f"Iniciando escaneo en el directorio: {path}")
+        #     found_files = []
+        #     for ext in SUPPORTED_FORMATS:
+        #         found_files.extend(Path(path).rglob(f"*{ext}"))
+            
+        #     total_files = len(found_files)
+        #     processed_count = 0
+            
+        #     for i, file_path in enumerate(found_files):
+        #         file_path_str = str(file_path)
+        #         metadata = self.process_file(file_path_str)
+        #         if metadata:
+        #             self.db_manager.insert_audio_file(metadata)
+        #             processed_count += 1
+        #         if progress_callback:
+        #             progress_callback(i + 1, total_files, f"Escaneando: {file_path.name}")
+
+        #     logger.info(f"Escaneo completado. Archivos encontrados: {total_files}, procesados: {processed_count}")
+        #     return {"found": total_files, "processed": processed_count}
+        # EN: modules/audio_scanner.py
+# AÑADE ESTA NUEVA FUNCIÓN A LA CLASE AudioScanner
+
+    def scan_and_process_directory(self, path: str, progress_callback=None) -> List[Dict[str, Any]]:
         """
-        Escanea un directorio recursivamente en busca de archivos de audio.
-
-        Args:
-            path (str): Directorio raíz para escanear.
-            progress_callback (function): Función para reportar el progreso.
-
-        Returns:
-            Dict[str, int]: Un reporte con el total de archivos encontrados y procesados.
+        Escanea un directorio, procesa los archivos y devuelve una lista de diccionarios
+        con su metadata, SIN guardarlos en la base de datos.
         """
-        logger.info(f"Iniciando escaneo en el directorio: {path}")
-        found_files = []
+        logger.info(f"Iniciando escaneo y procesamiento en: {path}")
+        found_files_paths = []
         for ext in SUPPORTED_FORMATS:
-            found_files.extend(Path(path).rglob(f"*{ext}"))
+            found_files_paths.extend(Path(path).rglob(f"*{ext}"))
         
-        total_files = len(found_files)
-        processed_count = 0
+        total_files = len(found_files_paths)
+        processed_files_data = []
         
-        for i, file_path in enumerate(found_files):
+        for i, file_path in enumerate(found_files_paths):
             file_path_str = str(file_path)
             metadata = self.process_file(file_path_str)
-            if metadata:
-                self.db_manager.insert_audio_file(metadata)
-                processed_count += 1
+            if metadata and not metadata.get('is_corrupt'):
+                processed_files_data.append(metadata)
             if progress_callback:
-                progress_callback(i + 1, total_files, f"Escaneando: {file_path.name}")
+                progress_callback(i + 1, total_files, f"Procesando: {file_path.name}")
 
-        logger.info(f"Escaneo completado. Archivos encontrados: {total_files}, procesados: {processed_count}")
-        return {"found": total_files, "processed": processed_count}
+        logger.info(f"Escaneo completado. Archivos válidos encontrados: {len(processed_files_data)}")
+        return processed_files_data
 
     def process_file(self, file_path: str) -> Optional[Dict[str, Any]]:
         """

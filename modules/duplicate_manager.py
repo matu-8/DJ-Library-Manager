@@ -137,11 +137,11 @@ class DuplicateManager:
         if progress_callback: progress_callback(100, 100, "Gestión de duplicados completada.")
         
         # Opcional: eliminar físicamente los archivos
-        # for f in to_remove:
-        #     try:
-        #         os.remove(f['file_path'])
-        #         logger.info(f"Archivo duplicado eliminado: {f['file_path']}")
-        #     except OSError as e:
-        #         logger.error(f"No se pudo eliminar el archivo duplicado {f['file_path']}: {e}")
+        for f in to_remove:
+            try:
+                os.remove(f['file_path'])
+                logger.info(f"Archivo duplicado eliminado: {f['file_path']}")
+            except OSError as e:
+                logger.error(f"No se pudo eliminar el archivo duplicado {f['file_path']}: {e}")
 
         return to_keep, to_remove
